@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>VAHAN Market Intelligence</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js', v='20261203-r12') }}"></script>
+  <link href="{{ url_for('static', filename='dashboard.css', v='20261211-freshness-display1') }}" rel="stylesheet"/>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div><div class="eyebrow">VAHAN · MARKET INTELLIGENCE</div><h1>VAHAN Market Intelligence</h1><p></p></div>
+    <div class="asof"><span class="live-dot"></span><b id="asOf">Loading…</b><span>latest snapshot</span></div>
+  </header>
+
+  <nav aria-label="Dashboard sections" class="section-nav">
+    <a href="#overview">Market Pulse</a>
+    <a href="#company">Company Performance</a>
+    <a href="#monthly-trend-section">Trends</a>
+    <a href="#market-share">Market Share</a>
+    <a href="#categories">Categories</a>
+    <a href="#ev">EV</a>
+    <a href="#fuel">Fuel Mix</a>
+    <a href="#insights">Insights</a>
+  </nav>
+
+  <main>
+    <section aria-label="Overview" class="dashboard-section" id="overview">
+      <section class="pulse">
+          <div class="pulse-head"><div><span class="eyebrow">01 · Market pulse</span><h2>Registration snapshot</h2></div><span class="hint" id="kpiNote">Latest available data</span></div>
+        <div class="cards">
+          <div class="card accent-a"><span class="k-label" title="All VAHAN registrations recorded in the current calendar year.">Total registrations <span aria-hidden="true" class="info-mark">i</span></span><strong class="k-value" id="kpiTotal">—</strong><div class="k-delta" id="kpiTotalDelta"></div></div>
+          <div class="card accent-b"><span class="k-label" title="Registrations in the latest available reporting interval.">Latest registration period <span aria-hidden="true" class="info-mark">i</span></span><strong class="k-value" id="kpiLatest">—</strong><div class="k-delta" id="kpiLatestDelta"></div></div>
+          <div class="card accent-c"><span class="k-label" title="EV registrations divided by national registrations, from the VAHAN Vehicle Category × Fuel report.">EV market share <span aria-hidden="true" class="info-mark">i</span></span><strong class="k-value" id="kpiEV">—</strong><div class="k-delta" id="kpiEVDelta"></div></div>
+          <div class="card accent-d"><span class="k-label" title="Average daily registrations in the latest 30-day window compared with the prior period.">Registration growth (30-day) <span aria-hidden="true" class="info-mark">i</span></span><strong class="k-value" id="kpiGrowth">—</strong><div class="k-delta" id="kpiGrowthDelta"></div></div>
+        </div>
+      </section>
+      <div class="market-pulse-detail"><span id="pulseTopCompany">Leading manufacturer loading…</span><span id="pulseCategory">Category mix loading…</span><span id="pulseObservation">Observed intervals only</span></div>
+    </section>
+
+    <section aria-label="Company performance" class="dashboard-section company-section" id="company">
+      <div class="section-heading"><div><span class="eyebrow">02 · Company performance</span><h2>Company performance</h2><p class="subtext">Latest interval, comparable daily pace, 30-day leaders and growth.</p></div></div>
+      <div class="company-analysis">
+        <section aria-labelledby="perfTitle" class="panel perf-panel company-tab-panel" id="company-performance-table" role="tabpanel" tabindex="0">
+          <div class="panel-head"><div><span class="eyebrow">Company performance detail</span><h2 id="perfTitle">30-day leaders & growth</h2><p class="subtext">Recent leaders and fastest growers with comparable period labels and category filters.</p></div><div class="company-selector"><label for="perfCategory">Vehicle category</label><select aria-label="Vehicle category" id="perfCategory"></select></div></div>
+          <div class="perf-tabs category-strip" id="perfTableTabs"><button class="active" data-t="leaders">30-day leaders</button><button data-t="growth">Fastest growing</button><button data-t="daily">Daily performance detail</button></div>
+          <div class="trend-note" id="perfNote"></div><div aria-label="Company registrations table; scroll horizontally to see all columns" class="table-wrap" id="perfTableWrap" role="region" tabindex="0"></div>
+        </section>
+
+
+
+
+      </div>
+    </section>
+
+    <section aria-label="Company registration trends" class="dashboard-section" id="monthly-trend-section">
+      <div class="section-heading"><div><span class="eyebrow">03 · Historical trends</span><h2>Company registration trends</h2><p class="subtext">Actual cumulative registrations from the latest 30 available snapshots.</p></div></div>
+      <section class="panel company-trend-panel"><div class="panel-head company-head"><div><h2>Historical registrations by manufacturer</h2><p class="subtext">Latest 30 snapshot observations, with actual dates and source values.</p></div><div class="company-selector"><label for="mtCategory">Category</label><select id="mtCategory"></select></div></div><div class="chip-row" id="mtChips"></div><div class="trend-note" id="mtNote"></div><div class="chart-wrap tall"><canvas aria-label="Historical snapshot registrations for selected companies" id="monthlyCompanyTrend" role="img"></canvas></div>
+        <div class="trend-analysis-grid">
+          <section class="trend-analysis"><h3>Company comparison</h3><p class="trend-note" id="mtComparisonNote"></p><div aria-label="Comparable manufacturer rolling registration metrics" class="table-wrap" id="mtComparisonWrap" role="region" tabindex="0"></div></section>
+          <section class="trend-analysis individual-trend-analysis"><div class="panel-head"><div><h3>Individual manufacturer analysis</h3><p class="trend-note" id="mtIndividualNote">Select a manufacturer to review its available snapshots.</p></div><div class="company-selector"><label for="mtIndividualCompany">Manufacturer</label><select id="mtIndividualCompany"></select></div></div><div class="individual-trend-kpis" id="mtIndividualKpis"></div><div class="chart-wrap individual-trend-chart"><canvas aria-label="Historical snapshot registrations for selected manufacturer" id="individualCompanyTrend" role="img"></canvas></div></section>
+        </div>
+      </section>
+    </section>
+
+    <section aria-label="Market share movement" class="dashboard-section" id="market-share">
+      <div class="section-heading"><div><span class="eyebrow">04 · Market share movement</span><h2>Who is gaining share?</h2></div></div>
+      <section class="panel" id="category-market">
+        <div class="panel-head"><div><span class="eyebrow">Category market map</span><h2>Current and previous company share</h2><p class="subtext">Share movements are measured in percentage points against the full category denominator.</p></div></div>
+        <div class="category-strip" id="marketTabs"></div><div class="category-strip market-view-controls" id="marketViewTabs" role="group" aria-label="Market share chart company coverage"></div><p class="chart-context" id="categoryContext" aria-live="polite"></p>
+        <div class="grid competition-grid"><div class="chart-wrap large"><canvas id="shareChart"></canvas></div></div>
+        <div class="share-ranking-detail"><h3>Manufacturer ranking · year to date</h3><p class="trend-note" id="shareRankingNote" aria-live="polite"></p><div aria-label="Year-to-date manufacturer registrations and market share ranking" class="table-wrap" id="shareRankingWrap" role="region" tabindex="0"></div></div>
+        <div class="share-mover-detail" id="share-movement-card">
+          <div class="share-mover-heading"><div><span class="eyebrow">Largest interval share gains and losses</span><h3>Market Share Movement</h3></div></div>
+          <div class="share-mover-periods" id="moverPeriods" aria-live="polite"></div>
+          <div class="share-mover-unavailable" id="moverUnavailable" role="status" hidden></div>
+          <div class="share-mover-chart-wrap" id="moverChartWrap"><canvas aria-label="Market-share changes in percentage points by manufacturer" id="moverChart" role="img"></canvas></div>
+        </div>
+      </section>
+    </section>
+
+    <section aria-label="Vehicle categories" class="dashboard-section" id="categories">
+      <div class="section-heading"><div><span class="eyebrow">Categories</span><h2>Category market analysis</h2></div></div>
+      <section class="panel" id="category-leaders">
+  <div class="panel-head"><div><span class="eyebrow">10-category market map</span><h2>Category market share (year to date)</h2><p class="subtext">Share of each company in the category's total registrations so far this year.</p></div></div>
+  <div class="category-strip" id="categoryLeaderTabs" role="group" aria-label="Choose vehicle category for leader list"><button class="active" data-cat="2W">2W</button><button data-cat="3W">3W</button><button data-cat="4W">4W</button><button data-cat="Goods Vehicles">Goods</button><button data-cat="Public Service Vehicle">Public service</button><button data-cat="Tractor">Tractor</button><button data-cat="Trailer">Trailer</button><button data-cat="Construction Equipment Vehicle">Construction</button><button data-cat="Ambulance / Hearses">Ambulance</button><button data-cat="Special Category Vehicles">Special</button></div>
+  <p class="chart-context" id="categoryLeaderContext" aria-live="polite"></p>
+  <div class="category-leader-layout"><div class="chart-wrap large"><canvas id="categoryLeaderChart"></canvas></div><div class="category-leader-list" id="categoryLeaders" aria-live="polite"></div></div>
+</section>
+    </section>
+
+    <section aria-label="Electric vehicle analysis" class="dashboard-section" id="ev">
+      <div class="section-heading"><div><span class="eyebrow">EV</span><h2>Electric vehicle analysis</h2></div></div>
+      <section class="panel ev-kpi-panel" aria-label="Electric vehicle summary">
+        <div class="ev-kpi-strip">
+          <div class="ev-kpi"><span>Total EV registrations</span><strong id="evKpiTotal">—</strong></div>
+          <div class="ev-kpi"><span>Overall EV market share</span><strong id="evKpiShare">—</strong></div>
+          <div class="ev-kpi"><span>Highest adoption category</span><strong id="evKpiHighest">—</strong></div>
+          <div class="ev-kpi"><span>EV report date</span><strong id="evKpiDate">Date unavailable</strong></div>
+        </div>
+        <p class="ev-kpi-note" id="evKpiNote"></p>
+      </section>
+      <section class="grid two ev-grid" id="ev-monitor"><div class="panel"><div class="panel-head"><div><span class="eyebrow">EV monitor</span><h2>EV share by category</h2><p class="subtext" id="evMonitorSub"></p></div></div><div class="chart-wrap"><canvas aria-label="Electric vehicle share by vehicle category" id="evCategory" role="img"></canvas></div></div><div class="panel"><div class="panel-head"><div><span class="eyebrow">EV category comparison</span><h2 id="evLeadersTitle">EV vs Non-EV registrations - 2-Wheelers</h2></div></div><p class="chart-context" id="evSelectionContext" aria-live="polite">Selected category: 2-Wheelers · EV report date unavailable</p><p class="ev-comparison-summary" id="evComparisonSummary" aria-live="polite">Select a category to view EV and Non-EV counts.</p><div class="chart-wrap"><canvas aria-label="Electric and non-electric registrations for the selected vehicle category" id="evLeaders" role="img"></canvas></div></div></section>
+      <section class="panel ev-trend-panel"><div class="panel-head company-head"><div><span class="eyebrow">Manufacturer EV adoption</span><h2>Manufacturer EV Penetration Trend – All Vehicle Categories</h2><p class="subtext"></p></div><div class="company-selector"><label for="evTrendCompany">Manufacturer</label><select id="evTrendCompany" aria-label="Manufacturer for EV trend"></select></div></div><p class="trend-note" id="evTrendNote" aria-live="polite"></p><div class="chart-wrap compact-trend"><canvas id="companyEVMarketTrend" aria-label="Monthly all-category manufacturer EV penetration trend" role="img"></canvas></div></section>
+      <section class="panel ev-leader-panel" aria-label="Category-wise EV manufacturer performance">
+        <div class="panel-head company-head">
+          <div><span class="eyebrow">Validated 10 Dec Maker × Fuel source</span><h2 id="evLeaderHeading">Category-wise EV manufacturer performance</h2><p class="subtext" id="evLeaderSub">Select an exact native VAHAN vehicle class.</p></div>
+          <div class="company-selector"><label for="evSourceClass">VAHAN source class</label><select id="evSourceClass" aria-label="Select exact VAHAN source class"><option>Loading classes…</option></select></div>
+        </div>
+        <p class="chart-context ev-source-context" id="evLeaderContext" aria-live="polite">Loading validated December 10 source classes…</p>
+        <div class="ev-class-summary" id="evClassSummary" aria-live="polite"></div>
+        <div class="ev-leader-table" id="evLeaderTable" aria-live="polite"><p class="trend-note">Loading validated manufacturer data…</p></div>
+        <p class="ev-provenance-warning" id="evProvenanceWarning"></p>
+      </section>
+    </section>
+
+    <section aria-label="Fuel analysis" class="dashboard-section" id="fuel">
+      <div class="section-heading"><div><span class="eyebrow">Fuel</span><h2>Fuel market analysis</h2></div></div>
+      <div class="grid two fuel-distribution-grid" id="donut-row">
+        <section class="panel"><span class="eyebrow">National mix</span><h2>Fuel distribution</h2><p class="subtext" id="fuelSub"></p><div class="chart-wrap"><canvas aria-label="National registration distribution by fuel type" id="donutFuel" role="img"></canvas></div></section>
+        <section class="panel fuel-panel" id="company-fuel"><span class="eyebrow">Manufacturer mix</span><h2>Fuel mix by company</h2><p class="subtext" id="cfSub"></p><div class="chart-wrap fuel-company-chart" id="cfWrap"><canvas aria-label="Fuel mix by company" id="companyFuel" role="img"></canvas></div><div class="trend-note" id="cfNote"></div></section>
+      </div>
+    </section>
+
+    <section aria-label="Business insights" class="dashboard-section" id="insights">
+      <div class="section-heading"><div><span class="eyebrow">08 · Business insights</span><h2>What stands out</h2><p class="subtext">Observations generated from verified current data, with source and period context.</p></div></div>
+      <section class="insight-grid" id="businessInsights" aria-live="polite"><article class="insight-card"><span class="eyebrow">Loading insights</span><p>Reading the latest available reports…</p></article></section>
+    </section>
+  </main>
+
+  <footer>VAHAN registrations are a market indicator. They do not directly represent company revenue, profit or stock performance.</footer>
+</div>
+  <script src="{{ url_for('static', filename='source_freshness.js', v='20261211-freshness-display1') }}"></script><script src="{{ url_for('static', filename='dashboard.js', v='20261211-freshness-display1') }}"></script><script src="{{ url_for('static', filename='company_fuel_accounting.js', v='20261210-company-fuel-accounting1') }}"></script><script src="{{ url_for('static', filename='comparison_period_display.js', v='20261210-comparison-periods1') }}"></script><script src="{{ url_for('static', filename='growth_kpi_display.js', v='20261210-growth-note1') }}"></script><script src="{{ url_for('static', filename='market_pulse_reconciliation.js', v='20261210-market-pulse-reconciliation1') }}"></script><script src="{{ url_for('static', filename='perf.js', v='20261211-freshness-display1') }}"></script>
+</body>
+</html>

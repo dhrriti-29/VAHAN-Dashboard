@@ -1,0 +1,78 @@
+﻿# Raw downloads and generated data
+/raw/
+/data/
+*.csv
+*.xlsx
+*.xls
+
+# Local configuration
+/vahaan_config.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Browser automation and local profiles
+.selenium-cache/
+**/.chrome_profile/
+**/vahan_downloads/
+
+# Backups and temporary files
+/webapp_backup_27Nov/
+/webapp/backup_*/
+*.zip
+*.log
+*.tmp
+
+# Local error captures
+**/*error*.png
+**/*error*.html
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Additional backup and local files
+*.bak
+*.bak_*
+*.ev_backup*
+*.ev_before_*
+desktop.ini
+
+# Sensitive configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+vahaan_config.yaml
+src/config.py
+
+# Local databases and runtime state
+*.db
+*.sqlite
+*.sqlite3
+
+# Raw source downloads
+/src/raw/
+
+# Backups anywhere in the project
+**/backup_*/
+*.bak*
+*.ev_backup*
+*.ev_before_*
+*.pre-github.bak
+*.description-backup
+
+# Local browser and automation data
+**/.chrome_profile/
+**/.selenium-cache/
+**/vahan_downloads/
+
+# Temporary and machine-specific files
+*.log
+*.tmp
+desktop.ini

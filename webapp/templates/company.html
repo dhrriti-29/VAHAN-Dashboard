@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Intelligence — Vahan Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--border:#1f2c47;--text:#e8ecf5;--muted:#7c8aa0;--teal:#2dd4bf;--violet:#9d8cff;--amber:#f5a623}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}.wrap{max-width:1180px;margin:auto;padding:30px 28px 60px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:22px}h1{font:700 26px 'Space Grotesk';margin:4px 0}.eyebrow{font:11px 'JetBrains Mono';color:var(--teal);letter-spacing:2px;text-transform:uppercase}.back{color:var(--muted);text-decoration:none}.selector{display:flex;gap:10px;margin-bottom:20px}.selector select{flex:1;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:11px;border-radius:8px}.selector button{background:var(--teal);border:0;padding:0 18px;border-radius:8px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}.label{font:10px 'JetBrains Mono';color:var(--muted);text-transform:uppercase;letter-spacing:1px}.value{font:700 22px 'Space Grotesk';margin-top:7px}.sub{font:11px 'JetBrains Mono';color:var(--muted);margin-top:5px}.panel{margin-bottom:16px}.panel h2{font:600 14px 'Space Grotesk';margin:0 0 14px;color:var(--muted);text-transform:uppercase}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fact{border-bottom:1px solid var(--border);padding:8px 0}.fact b{display:block;font-size:13px}.fact span{font:11px 'JetBrains Mono';color:var(--muted)}.note{color:var(--muted);line-height:1.6;font-size:13px}.warn{border-left:3px solid var(--amber)}@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr}}
+.mix-grid{display:grid;gap:16px}.mix-row{position:relative;padding-right:58px}.mix-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:13px}.mix-head span{color:var(--text)}.mix-head b{font:600 12px 'JetBrains Mono';color:var(--text)}.mix-track{height:12px;background:#0c1528;border:1px solid var(--border);border-radius:999px;overflow:hidden}.mix-fill{height:100%;min-width:0;border-radius:999px}.mix-fill.two{background:#2dd4bf}.mix-fill.three{background:#9d8cff}.mix-fill.four{background:#f5a623}.mix-fill.comm{background:#ef5da8}.mix-fill.ev{background:#4ade80}
+.lb-table{width:100%;border-collapse:collapse;font-size:13px}.lb-table th{text-align:left;font:11px 'JetBrains Mono';color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:8px 10px;border-bottom:1px solid var(--border)}.lb-table td{padding:9px 10px;border-bottom:1px solid var(--border)}.lb-table a{color:var(--text);text-decoration:none}.lb-table a:hover{color:var(--teal)}.lb-table td.pos{color:#4ade80}.lb-table td.neg{color:#f87171}.mix-pct{position:absolute;right:0;bottom:0;font:600 12px 'JetBrains Mono';color:var(--muted)}.mix-note{margin:14px 0 0;font-size:11px}.mix-panel{padding-bottom:16px}
+.ev-breakdown{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ev-chip{background:#0c1528;border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:11px;color:var(--muted)}.ev-chip b{color:#4ade80;font:600 11px 'JetBrains Mono';margin-left:4px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.category-table td.num{text-align:right;font-family:'JetBrains Mono';color:var(--text)}.category-table td.share{color:var(--teal);text-align:right;font-family:'JetBrains Mono'}
+.company-story{display:grid;gap:16px}.story-intro{background:linear-gradient(135deg,rgba(45,212,191,.08),rgba(157,140,255,.05));border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:10px;padding:18px 20px}.story-intro .kicker{font:11px 'JetBrains Mono';letter-spacing:1.3px;color:var(--teal);text-transform:uppercase}.story-intro h2{font:600 18px 'Space Grotesk';margin:5px 0 6px}.story-intro p{color:var(--muted);font-size:13px;line-height:1.55;margin:0}.scorecard-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.scorecard-fact{background:rgba(11,18,32,.6);border:1px solid var(--border);border-radius:8px;padding:10px 12px}.scorecard-fact span{display:block;font:10px 'JetBrains Mono';letter-spacing:.8px;color:var(--muted);text-transform:uppercase}.scorecard-fact b{display:block;margin-top:5px;font:600 13px 'Space Grotesk';color:var(--text)}.story-step{color:var(--teal);font:10px 'JetBrains Mono';letter-spacing:1px}.panel h2 .story-step{display:block;margin-bottom:5px}@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr}.two-col,.scorecard-facts{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap">
+<header><div><div class="eyebrow">Vahan + Market Data</div><h1>Company Intelligence</h1><div class="note">From market leadership to segment driver, momentum, and investment context.</div></div><a class="back" href="/">← Registration Control</a></header>
+{% if not has_data %}<div class="panel"><p class="note">Run the daily dashboard pipeline first.</p></div>{% else %}
+<form class="selector" onsubmit="go(event)"><select id="company"><option value="">Select a mapped company…</option>{% for c in companies %}<option value="{{ c.standard_name|urlencode }}" {% if selected and selected|lower == c.standard_name|lower %}selected{% endif %}>{{ c.standard_name }}</option>{% endfor %}</select><button>Open</button></form>
+{% if stock_leaderboard %}
+<div class="panel" id="stockLeaderboard"><h2><span class="story-step">Investor context</span>Stock leaderboard — by market cap{% if stock_as_of %} <span class="note">— market data as of {{ stock_as_of }}</span>{% endif %}</h2>
+<table class="lb-table"><thead><tr><th>Company</th><th>Ticker</th><th>Price</th><th>Market Cap</th><th>1M Return</th></tr></thead><tbody>
+{% for c in stock_leaderboard %}
+<tr><td><a href="/company/{{ c.standard_name|urlencode }}">{{ c.standard_name }}</a></td><td>{{ c.nse_ticker }}</td><td>₹{{ '%.2f'|format(c.price) }}</td><td>{% if c.market_cap %}₹{{ '{:,}'.format((c.market_cap / 10000000)|round|int) }} Cr{% else %}—{% endif %}</td><td class="{{ 'pos' if c.return_1m_pct and c.return_1m_pct > 0 else 'neg' if c.return_1m_pct and c.return_1m_pct < 0 else '' }}">{% if c.return_1m_pct is not none %}{{ c.return_1m_pct }}%{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</tbody></table>
+<p class="note" style="margin-top:10px">Only Indian-listed companies with a stock mapping appear here — see the dropdown above for the full VAHAN registration list, listed or not. Market data may have a different timestamp from VAHAN registrations.</p>
+</div>
+{% endif %}
+{% if row %}
+<div class="grid"><div class="card"><div class="label">Market position</div><div class="value">#{{ row.Rank|int if row.Rank == row.Rank else '—' }}</div><div class="sub">{{ row.Total|int if row.Total == row.Total else 0 }} registrations</div></div><div class="card"><div class="label">EV exposure</div><div class="value">{{ row.EV_Pct if row.EV_Pct == row.EV_Pct else '—' }}%</div><div class="sub">{{ row.EV_Units|int if row.EV_Units == row.EV_Units else 0 }} EV units</div></div><div class="card"><div class="label">Data currency</div><div class="value">{{ row.snapshot_date or '—' }}</div><div class="sub">Registration figures use this period</div></div><div class="card"><div class="label">Investor mapping</div><div class="value">{% if row.nse_ticker and row.nse_ticker == row.nse_ticker %}{{ row.nse_ticker }}{% else %}Not listed{% endif %}</div><div class="sub">{% if row.listed_entity and row.listed_entity == row.listed_entity %}{{ row.listed_entity }}{% else %}No Indian listing{% endif %}</div></div></div>
+<div class="company-story" id="companyStory"><div class="story-intro"><div class="kicker">Company scorecard</div><h2>What explains {{ row.standard_name }}’s position?</h2><p>{% if vehicle_group_mix %}<strong>{{ vehicle_group_mix[0].label }}</strong> is the primary driver, contributing {{ '%.1f'|format(vehicle_group_mix[0].pct) }}% of the company’s calendar-year registrations.{% else %}Segment contribution will appear when the vehicle-group dataset is available.{% endif %} Use the panels below to test whether this driver is strengthening and whether EV adoption supports the growth story.</p><div class="scorecard-facts"><div class="scorecard-fact"><span>Market position</span><b>#{{ row.Rank|int if row.Rank == row.Rank else '—' }} · {{ '{:,}'.format(row.Total|int) if row.Total == row.Total else '—' }} registrations</b></div><div class="scorecard-fact"><span>Primary driver</span><b>{% if vehicle_group_mix %}{{ vehicle_group_mix[0].label }} · {{ '%.1f'|format(vehicle_group_mix[0].pct) }}% mix{% else %}Pending category data{% endif %}</b></div><div class="scorecard-fact"><span>EV signal</span><b>{{ row.EV_Pct if row.EV_Pct == row.EV_Pct else '—' }}% of registrations</b></div></div></div></div>
+<div class="two-col" id="momentum">
+  <div class="panel"><h2><span class="story-step">2 · Momentum</span>Is registration momentum improving? <span class="note">— completed-month 2W history</span></h2>{% if trend and trend|length > 1 %}<div style="height:245px"><canvas id="registrationTrendChart"></canvas></div><p class="note" id="registrationTrendSummary" style="margin:12px 0 0"></p>{% else %}<p class="note">Monthly 2W registration history is not available for this company yet.</p>{% endif %}</div>
+  <div class="panel"><h2><span class="story-step">3 · EV signal</span>Is EV adoption improving? <span class="note">— completed-month 2W history</span></h2>{% if ev_trend and ev_trend|length > 1 %}<div style="height:245px"><canvas id="evTrendChart"></canvas></div><p class="note" id="evTrendSummary" style="margin:12px 0 0"></p>{% else %}<p class="note">Monthly 2W EV history is not available for this company yet.</p>{% endif %}</div>
+</div>
+<div class="panel" id="dailyMomentum"><h2><span class="story-step">2 · Segment momentum</span>Which segment is accelerating? <span class="note">— snapshot-based average registrations per day</span></h2>{% if category_snapshot_trends %}<div class="selector" style="margin-bottom:14px"><select id="categoryTrendSelect" aria-label="Vehicle category trend"></select></div><div style="height:260px"><canvas id="categoryMomentumChart"></canvas></div><p class="note" id="categoryMomentumSummary" style="margin:12px 0 0"></p>{% else %}<p class="note">Category momentum will appear after at least two daily vehicle-group snapshots are available.</p>{% endif %}</div>
+<div class="panel mix-panel"><h2>Vehicle mix <span class="note">— calendar-year-to-date{% if vehicle_group_as_of %}, as of {{ vehicle_group_as_of }}{% endif %}</span></h2>
+<div class="mix-grid">
+{% if vehicle_group_mix %}
+  {% set swatches = ['two','three','four','comm','ev'] %}
+  {% for g in vehicle_group_mix %}
+  <div class="mix-row"><div class="mix-head"><span>{{ g.label }}</span><b>{{ '{:,}'.format(g.units) }}</b></div><div class="mix-track"><div class="mix-fill {{ swatches[loop.index0 % swatches|length] }}" style="width: {{ g.pct }}%"></div></div><span class="mix-pct">{{ '%.1f'|format(g.pct) }}%</span></div>
+  {% endfor %}
+  {% if row.EV_Units == row.EV_Units and ev_by_category %}<div class="ev-breakdown">{% for g in ev_by_category %}<span class="ev-chip">{{ g.label }} <b>{{ '{:,}'.format(g.units) }}</b></span>{% endfor %}</div>{% endif %}
+{% else %}
+  <p class="note">Real vehicle-group data is not available yet. The dashboard will not fall back to the old Commercial classification.</p>
+  {% if false %}
+  <div class="mix-row"><div class="mix-head"><span>2-Wheeler</span><b>{{ '{:,}'.format(row['2W']|int) }}</b></div><div class="mix-track"><div class="mix-fill two" style="width: {{ ((row['2W']|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%"></div></div><span class="mix-pct">{{ '%.1f'|format((row['2W']|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%</span></div>
+  <div class="mix-row"><div class="mix-head"><span>3-Wheeler</span><b>{{ '{:,}'.format(row['3W']|int) }}</b></div><div class="mix-track"><div class="mix-fill three" style="width: {{ ((row['3W']|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%"></div></div><span class="mix-pct">{{ '%.1f'|format((row['3W']|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%</span></div>
+  <div class="mix-row"><div class="mix-head"><span>4-Wheeler</span><b>{{ '{:,}'.format(row['4W']|int) }}</b></div><div class="mix-track"><div class="mix-fill four" style="width: {{ ((row['4W']|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%"></div></div><span class="mix-pct">{{ '%.1f'|format((row['4W']|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%</span></div>
+  <div class="mix-row"><div class="mix-head"><span>Commercial</span><b>{{ '{:,}'.format(row.get('Commercial',0)|int) }}</b></div><div class="mix-track"><div class="mix-fill comm" style="width: {{ ((row.get('Commercial',0)|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%"></div></div><span class="mix-pct">{{ '%.1f'|format((row.get('Commercial',0)|float / ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float))*100) if ((row['2W']|float)+(row['3W']|float)+(row['4W']|float)+(row.get('Commercial',0)|float)) else 0) }}%</span></div>
+  {% if row.EV_Units == row.EV_Units %}<div class="mix-row"><div class="mix-head"><span>EV</span><b>{{ '{:,}'.format(row.EV_Units|int) }}</b></div><div class="mix-track"><div class="mix-fill ev" style="width: {{ row.EV_Pct|float if row.EV_Pct == row.EV_Pct else 0 }}%"></div></div><span class="mix-pct">{{ '%.1f'|format(row.EV_Pct|float) if row.EV_Pct == row.EV_Pct else '0.0' }}%</span></div>
+  {% if ev_by_category %}<div class="ev-breakdown">{% for g in ev_by_category %}<span class="ev-chip">{{ g.label }} <b>{{ '{:,}'.format(g.units) }}</b></span>{% endfor %}</div>{% endif %}
+  {% endif %}
+  {% endif %}
+{% endif %}
+</div></div>
+{% if vehicle_group_mix %}<div class="panel"><h2>Company × vehicle category <span class="note">— calendar-year-to-date{% if vehicle_group_as_of %}, as of {{ vehicle_group_as_of }}{% endif %}</span></h2><table class="lb-table category-table"><thead><tr><th>Vehicle category</th><th style="text-align:right">Registrations</th><th style="text-align:right">Company mix</th></tr></thead><tbody>{% for g in vehicle_group_mix %}<tr><td>{{ g.label }}</td><td class="num">{{ '{:,}'.format(g.units) }}</td><td class="share">{{ '%.1f'|format(g.pct) }}%</td></tr>{% endfor %}</tbody></table><p class="note" style="margin:12px 0 0">This table shows where {{ row.standard_name }} participates; it is not the company's market share within each category.</p></div>{% endif %}
+<div class="panel"><h2>Company identity</h2><div class="facts"><div class="fact"><span>VAHAN name</span><b>{{ row.vahan_name }}</b></div><div class="fact"><span>Standard name</span><b>{{ row.standard_name }}</b></div><div class="fact"><span>Brand</span><b>{{ row.brand or '—' }}</b></div><div class="fact"><span>Parent / listed company</span><b>{{ row.parent_company or '—' }}</b></div><div class="fact"><span>Segment</span><b>{{ row.segment or '—' }}</b></div><div class="fact"><span>Stock mapping</span><b>{{ row.stock_mapping_type }}</b></div></div></div>
+{% if row.price == row.price %}<div class="panel"><h2>Market snapshot{% if stock_as_of %} <span class="note">— market data as of {{ stock_as_of }}</span>{% endif %}</h2><div class="grid"><div class="card"><div class="label">Price</div><div class="value">₹{{ '%.2f'|format(row.price) }}</div></div><div class="card"><div class="label">1M Return</div><div class="value">{{ row.return_1m_pct }}%</div></div><div class="card"><div class="label">3M Return</div><div class="value">{{ row.return_3m_pct }}%</div></div><div class="card"><div class="label">1Y Return</div><div class="value">{% if row.return_1y_pct == row.return_1y_pct %}{{ row.return_1y_pct }}%{% else %}N/A{% endif %}</div></div></div><p class="note" style="margin-top:12px">Market data may have a different timestamp from VAHAN registrations.</p>{% if price_history and price_history|length > 1 %}<div style="height:220px;margin-top:16px"><canvas id="priceChart"></canvas></div>{% else %}<p class="note" style="margin-top:14px">Price history not available for this ticker yet.</p>{% endif %}</div>{% else %}<div class="panel warn"><p class="note"><b>Market data not available yet.</b> The company mapping is ready. Install <code>yfinance</code> and run the daily pipeline to populate price/return/financial fields.</p></div>{% endif %}
+{% else %}<div class="panel"><p class="note">Company not found. Choose a company from the dropdown.</p></div>{% endif %}{% endif %}
+</div><script>
+function go(e){e.preventDefault();const v=document.getElementById('company').value;if(v)location.href='/company/'+v;}
+const priceHistory = {{ price_history|default([])|tojson }};
+const registrationTrend = {{ trend|default([])|tojson }};
+const evTrend = {{ ev_trend|default([])|tojson }};
+const categorySnapshotTrends = {{ category_snapshot_trends|default([])|tojson }};
+const chartBase = {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#e8ecf5',font:{size:11}}}},scales:{x:{ticks:{color:'#7c8aa0',maxTicksLimit:7},grid:{color:'#1f2c47'}},y:{ticks:{color:'#7c8aa0'},grid:{color:'#1f2c47'}}}};
+if (registrationTrend.length > 1) {
+  new Chart(document.getElementById('registrationTrendChart'), {type:'line',data:{labels:registrationTrend.map(d=>d.Month),datasets:[{label:'2W registrations',data:registrationTrend.map(d=>d.Registrations_2W),borderColor:'#2dd4bf',backgroundColor:'rgba(45,212,191,.08)',fill:true,tension:.2,pointRadius:3}]},options:chartBase});
+  const first=registrationTrend[0].Registrations_2W, last=registrationTrend.at(-1).Registrations_2W, change=((last-first)/first*100);
+  document.getElementById('registrationTrendSummary').innerHTML=`2W registrations <b style="color:${change>=0?'#4ade80':'#f87171'}">${change>=0?'increased':'decreased'} ${Math.abs(change).toFixed(1)}%</b> from ${registrationTrend[0].Month} to ${registrationTrend.at(-1).Month}.`;
+}
+if (evTrend.length > 1) {
+  const options=JSON.parse(JSON.stringify(chartBase)); options.scales.y1={position:'right',ticks:{color:'#9d8cff',callback:v=>v+'%'},grid:{drawOnChartArea:false}};
+  new Chart(document.getElementById('evTrendChart'), {data:{labels:evTrend.map(d=>d.Month),datasets:[{type:'bar',label:'EV registrations',data:evTrend.map(d=>d.EV_Units),backgroundColor:'rgba(45,212,191,.65)',borderRadius:4},{type:'line',label:'EV share',data:evTrend.map(d=>d.EV_Pct),borderColor:'#9d8cff',backgroundColor:'#9d8cff',yAxisID:'y1',tension:.2,pointRadius:3}]},options});
+  const first=evTrend[0].EV_Pct, last=evTrend.at(-1).EV_Pct, change=last-first;
+  document.getElementById('evTrendSummary').innerHTML=`2W EV share moved from <b>${first}%</b> to <b style="color:${change>=0?'#4ade80':'#f87171'}">${last}%</b> (${change>=0?'+':''}${change.toFixed(2)}pp) over the available monthly history.`;
+}
+if (categorySnapshotTrends.length) {
+  const select = document.getElementById('categoryTrendSelect');
+  categorySnapshotTrends.forEach((item, index) => { const option=document.createElement('option'); option.value=index; option.textContent=item.label; select.appendChild(option); });
+  let categoryMomentumChart;
+  const renderCategoryMomentum = () => {
+    const selected = categorySnapshotTrends[Number(select.value)];
+    const points = selected.points;
+    if (categoryMomentumChart) categoryMomentumChart.destroy();
+    categoryMomentumChart = new Chart(document.getElementById('categoryMomentumChart'), {type:'bar',data:{labels:points.map(p=>p.period),datasets:[{label:`${selected.label} registrations / day`,data:points.map(p=>p.per_day),backgroundColor:'#f5a623',borderRadius:5}]},options:chartBase});
+    const totalDays=points.reduce((sum,p)=>sum+p.days,0), total=points.reduce((sum,p)=>sum+p.per_day*p.days,0);
+    document.getElementById('categoryMomentumSummary').textContent=`${selected.label}: ${Math.round(total).toLocaleString('en-IN')} registrations across ${totalDays} captured day${totalDays===1?'':'s'}. Values are average registrations per day for each snapshot interval.`;
+  };
+  select.addEventListener('change', renderCategoryMomentum); renderCategoryMomentum();
+}
+if (priceHistory.length > 1) {
+  Chart.defaults.devicePixelRatio = window.devicePixelRatio || 2;
+  new Chart(document.getElementById('priceChart'), {
+    type: 'line',
+    data: {
+      labels: priceHistory.map(d => d.date),
+      datasets: [{
+        label: 'Close price (₹)',
+        data: priceHistory.map(d => d.close),
+        borderColor: '#2dd4bf',
+        backgroundColor: 'rgba(45,212,191,0.08)',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#2dd4bf',
+        pointHoverBorderColor: '#0b1220',
+        pointHoverBorderWidth: 2,
+        fill: true,
+        tension: 0.15,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#111a2e',
+          borderColor: '#1f2c47',
+          borderWidth: 1,
+          titleColor: '#7c8aa0',
+          bodyColor: '#e8ecf5',
+          padding: 10,
+          displayColors: false,
+          callbacks: {
+            title: items => items[0].label,
+            label: ctx => `₹${ctx.parsed.y.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#7c8aa0', maxTicksLimit: 8 }, grid: { color: '#1f2c47' } },
+        y: { ticks: { color: '#7c8aa0' }, grid: { color: '#1f2c47' } },
+      }
+    }
+  });
+}
+// Assemble the selected-company experience as a decision sequence rather than
+// the order in which its source datasets happen to be loaded.
+const companyStory = document.getElementById('companyStory');
+if (companyStory) {
+  const panelWithHeading = phrase => [...document.querySelectorAll('.panel')]
+    .find(panel => panel.querySelector('h2')?.textContent.includes(phrase));
+  const steps = [
+    panelWithHeading('Vehicle mix'),
+    panelWithHeading('Company × vehicle category'),
+    document.getElementById('momentum'),
+    document.getElementById('dailyMomentum'),
+    panelWithHeading('Company identity'),
+    panelWithHeading('Market snapshot'),
+    document.getElementById('stockLeaderboard'),
+  ];
+  steps.filter(Boolean).forEach(step => companyStory.appendChild(step));
+}
+</script></body></html>
