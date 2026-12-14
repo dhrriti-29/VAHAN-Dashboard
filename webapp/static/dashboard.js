@@ -4,6 +4,7 @@ const formatPercent = value => Number(value).toFixed(2).replace(/\.?0+$/, '');
 const charts = {};
 let companyEvMarketChart = null;
 let evLeaderRequestId = 0;
+let evGroupRequestId = 0;
 
 function fetchDashboardJson(url) {
   return fetch(url).then(async response => {
@@ -107,6 +108,89 @@ function initializeEvClassAnalysis() {
     .catch(error => {
       select.innerHTML = '<option value="">Source classes unavailable</option>';
       renderEvClassAnalysis({available: false, error: 'Validated EV source classes could not be loaded.'});
+      console.error(error);
+    });
+}
+
+function renderEvGroupStatuses(groups) {
+  const host = document.getElementById('evGroupStatuses');
+  if (!host) return;
+  host.innerHTML = groups.filter(item => item.available).map(item => `<div class="ev-group-status is-available"><b>${escapeHtml(item.group)}</b><span>Available</span></div>`).join('');
+}
+
+function renderEvGroupAnalysis(data) {
+  const summaryHost = document.getElementById('evGroupSummary');
+  const topHost = document.getElementById('evGroupTop5');
+  const tableHost = document.getElementById('evGroupManufacturerTable');
+  const context = document.getElementById('evGroupContext');
+  const provenance = document.getElementById('evGroupProvenance');
+  if (!summaryHost || !tableHost) return;
+  if (!data.available) {
+    summaryHost.innerHTML = '';
+    if (topHost) topHost.innerHTML = '';
+    tableHost.innerHTML = `<p class="load-error">${escapeHtml(data.reason || data.error || 'This group is unavailable in the validated source.')}</p>`;
+    if (context) context.textContent = `${data.group || 'Selected group'} · ${data.status || 'Unavailable'}${data.reason ? ` · ${data.reason}` : ''}`;
+    if (provenance) provenance.textContent = '';
+    return;
+  }
+  const s = data.summary;
+  summaryHost.innerHTML = [
+    ['Group registrations', formatCount(s.total_registrations)],
+    ['PURE EV', formatCount(s.pure_ev_registrations)],
+    ['ELECTRIC(BOV)', formatCount(s.electric_bov_registrations)],
+    ['Combined EV', formatCount(s.ev_registrations)],
+    ['Category EV penetration', formatEvPercent(s.category_ev_penetration_pct)],
+    ['Source classes', (s.source_classes || []).length]
+  ].map(([label, value]) => `<div class="ev-class-kpi"><span>${escapeHtml(label)}</span><strong>${typeof value === 'number' ? formatCount(value) : escapeHtml(value)}</strong></div>`).join('');
+  const top = data.top_manufacturers || [];
+  if (topHost) topHost.innerHTML = `<h3>Top five manufacturers by EV registrations</h3>${top.length ? `<ol>${top.map(r => `<li><span>${formatCount(r.rank)} · ${escapeHtml(r.manufacturer)}</span><b>${formatCount(r.ev_registrations)}</b></li>`).join('')}</ol>` : '<p class="trend-note">No manufacturers have positive EV registrations in this group.</p>'}`;
+  const rows = data.manufacturers || [];
+  tableHost.innerHTML = rows.length ? `<div class="table-wrap" tabindex="0"><table class="perf ev-performance-table"><thead><tr><th class="l">Rank</th><th class="l">Manufacturer</th><th>Total registrations</th><th>PURE EV</th><th>ELECTRIC(BOV)</th><th>Combined EV</th><th>Manufacturer share of group EVs</th><th>Manufacturer EV penetration</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${formatCount(r.rank)}</td><td class="l co">${escapeHtml(r.manufacturer)}</td><td>${formatCount(r.total_registrations)}</td><td>${formatCount(r.pure_ev_registrations)}</td><td>${formatCount(r.electric_bov_registrations)}</td><td>${formatCount(r.ev_registrations)}</td><td>${formatEvPercent(r.ev_market_share_pct)}</td><td>${formatEvPercent(r.manufacturer_ev_penetration_pct)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="trend-note">No manufacturer rows are available for this group.</p>';
+  if (context) {
+    const meta = data.metadata || {};
+    const title = Array.isArray(meta.report_title) ? meta.report_title.join('; ') : meta.report_title;
+    context.textContent = `${data.group} · Captured ${meta.capture_date || 'date unavailable'} · ${title || 'VAHAN Maker × Fuel'} · ${meta.reporting_period || 'reporting period unavailable'}`;
+    context.classList.remove('source-freshness-stale');
+  }
+  if (provenance) {
+    const meta = data.metadata || {};
+    provenance.textContent = `EV definition: ${meta.ev_definition || 'PURE EV + ELECTRIC(BOV)'}. Category EV penetration = group EV / group total. Manufacturer EV market share = manufacturer EV / group EV. Manufacturer EV penetration = manufacturer EV / that manufacturer's total in the group. Source run ${meta.source_run_id || 'unavailable'} · Scope evidence: ${meta.scope_evidence || 'unavailable'}. ${meta.scope_warning || ''}`;
+  }
+}
+
+function loadEvDashboardGroup(group) {
+  const requestId = ++evGroupRequestId;
+  const host = document.getElementById('evGroupManufacturerTable');
+  if (host) host.innerHTML = '<p class="trend-note">Loading manufacturer detail for the selected group…</p>';
+  fetchDashboardJson('/api/ev/dashboard-group/' + encodeURIComponent(group))
+    .then(data => { if (requestId === evGroupRequestId) renderEvGroupAnalysis(data); })
+    .catch(error => {
+      if (requestId !== evGroupRequestId) return;
+      renderEvGroupAnalysis({available: false, group, error: 'EV group detail could not be loaded.'});
+      console.error(error);
+    });
+}
+
+function initializeEvDashboardGroups() {
+  const select = document.getElementById('evDashboardGroup');
+  if (!select) return;
+  fetchDashboardJson('/api/ev/dashboard-groups')
+    .then(data => {
+      if (!data.available || !Array.isArray(data.groups)) throw new Error(data.error || 'Validated EV group summary is unavailable.');
+      renderEvGroupStatuses(data.groups);
+      select.innerHTML = data.groups.filter(item => item.available).map(item => `<option value="${escapeHtml(item.group)}">${escapeHtml(item.group)}</option>`).join('');
+      select.addEventListener('change', () => loadEvDashboardGroup(select.value));
+      const firstAvailable = data.groups.find(item => item.available);
+      if (firstAvailable) {
+        select.value = firstAvailable.group;
+        loadEvDashboardGroup(select.value);
+      } else {
+        renderEvGroupAnalysis({available: false, error: 'No dashboard group is available in this source.'});
+      }
+    })
+    .catch(error => {
+      select.innerHTML = '<option value="">Group data unavailable</option>';
+      renderEvGroupAnalysis({available: false, error: 'Validated 10-group EV analysis could not be loaded.'});
       console.error(error);
     });
 }
@@ -1065,7 +1149,17 @@ function init() {
   tabs('marketTabs', ['Total', ...CAT_KEYS], 'cat', renderCategory);
   initMarketViewTabs();
   renderCategory('Total');
-  initializeEvClassAnalysis();
+  initializeEvDashboardGroups();
+  const nativeDetails = document.querySelector('.ev-native-details');
+  if (nativeDetails) {
+    let nativeLoaded = false;
+    nativeDetails.addEventListener('toggle', () => {
+      if (nativeDetails.open && !nativeLoaded) {
+        nativeLoaded = true;
+        initializeEvClassAnalysis();
+      }
+    });
+  }
   document.body.dataset.loading = 'true';
   fetchDashboardJson('/api/dashboard')
     .then(data => {
