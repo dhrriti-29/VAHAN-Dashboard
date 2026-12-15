@@ -62,7 +62,7 @@
       const dfmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: '2-digit', month: 'short'});
       $('kpiTotal').textContent = big(k.total_ytd);
       $('kpiTotalDelta').innerHTML = plain('Year to date', k.as_of ? 'as of ' + dfmt(k.as_of) : '');
-      tip('kpiTotal', `${nf.format(k.total_ytd)} registrations, calendar year to ${k.as_of}`);
+      tip('kpiTotal', `${nf.format(k.total_ytd)} registrations across the ten validated vehicle groups, calendar year to ${k.as_of}`);
 
       // label carries the date so nobody has to ask "which day is this?"
       const lbl = $('kpiLatest').closest('.card').querySelector('.k-label');
